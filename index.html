@@ -51,8 +51,8 @@ body {
     background:
         linear-gradient(
             180deg,
-            rgba(20,16,13,.18),
-            rgba(20,16,13,.56)
+            rgba(20,16,13,.25),
+            rgba(20,16,13,.58)
         ),
         url('foto-04.jpg') center 38% / cover no-repeat;
 }
@@ -91,10 +91,29 @@ body {
     text-transform: uppercase;
 }
 
-.scroll {
+/* BOTÃO DA CAPA */
+
+.download-main {
     display: inline-block;
-    margin-top: 70px;
+    margin-top: 38px;
+    padding: 16px 35px;
+    border: 1px solid white;
+    color: white;
+    text-decoration: none;
     font-size: 10px;
+    letter-spacing: 3px;
+    transition: .35s;
+}
+
+.download-main:hover {
+    background: white;
+    color: #51483f;
+}
+
+.scroll {
+    display: block;
+    margin-top: 32px;
+    font-size: 9px;
     letter-spacing: .25em;
     text-transform: uppercase;
     color: white;
@@ -104,8 +123,8 @@ body {
 .scroll::after {
     content: '↓';
     display: block;
-    font-size: 22px;
-    margin-top: 12px;
+    font-size: 20px;
+    margin-top: 10px;
 }
 
 /* HISTÓRIA */
@@ -169,27 +188,53 @@ body {
     text-align: left;
 }
 
-.photo {
+.photo-card {
+    display: inline-block;
     width: 100%;
-    display: block;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     break-inside: avoid;
-    border: none;
-    background: none;
-    padding: 0;
-    cursor: pointer;
+    background: #f7f3ed;
     overflow: hidden;
 }
 
-.photo img {
+.photo-preview {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: zoom-in;
+    overflow: hidden;
+}
+
+.photo-preview img {
+    display: block;
     width: 100%;
     height: auto;
-    display: block;
     transition: transform .6s ease;
 }
 
-.photo:hover img {
+.photo-preview:hover img {
     transform: scale(1.035);
+}
+
+/* BOTÃO INDIVIDUAL */
+
+.photo-download {
+    display: block;
+    width: 100%;
+    padding: 14px 8px;
+    background: #51483f;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.photo-download:hover {
+    background: #ad9273;
 }
 
 /* MENSAGEM FINAL */
@@ -228,7 +273,7 @@ footer p {
     color: #d8cbbb;
 }
 
-/* AMPLIAR FOTOS */
+/* FOTO AMPLIADA */
 
 .lightbox {
     display: none;
@@ -331,8 +376,13 @@ footer p {
         column-gap: 9px;
     }
 
-    .photo {
-        margin-bottom: 9px;
+    .photo-card {
+        margin-bottom: 10px;
+    }
+
+    .photo-download {
+        padding: 12px 4px;
+        font-size: 9px;
     }
 
     .closing {
@@ -359,7 +409,10 @@ footer p {
 
 <body>
 
+<!-- CAPA -->
+
 <header class="hero">
+
     <div class="hero-content">
 
         <div class="eyebrow">
@@ -372,14 +425,21 @@ footer p {
             27 de novembro
         </div>
 
+        <a href="#galeria" class="download-main">
+            ↓ &nbsp; BAIXAR FOTOS
+        </a>
+
         <a href="#historia" class="scroll">
             Conheça nossa história
         </a>
 
     </div>
+
 </header>
 
 <main>
+
+<!-- HISTÓRIA -->
 
 <section class="intro fade" id="historia">
 
@@ -401,6 +461,8 @@ footer p {
 
 </section>
 
+<!-- GALERIA -->
+
 <section class="gallery" id="galeria">
 
     <div class="gallery-head fade">
@@ -413,11 +475,18 @@ footer p {
 
         <div class="ornament"></div>
 
+        <p>
+            Escolha suas fotografias favoritas e
+            clique em baixar para guardar esse momento.
+        </p>
+
     </div>
 
     <div class="gallery-grid" id="galleryGrid"></div>
 
 </section>
+
+<!-- MENSAGEM FINAL -->
 
 <section class="closing fade">
 
@@ -445,6 +514,8 @@ footer p {
 
 </main>
 
+<!-- RODAPÉ -->
+
 <footer>
 
     <div class="names">
@@ -457,7 +528,7 @@ footer p {
 
 </footer>
 
-<!-- VISUALIZADOR DE FOTOS -->
+<!-- VISUALIZADOR -->
 
 <div class="lightbox" id="lightbox">
 
@@ -481,8 +552,8 @@ footer p {
 
 <script>
 
-// FOTOS NA RAIZ DO REPOSITÓRIO
-// Arquivos: foto-01.jpg até foto-40.jpg
+// 40 FOTOS NA RAIZ DO GITHUB
+// foto-01.jpg até foto-40.jpg
 
 const photos = Array.from(
     { length: 40 },
@@ -496,14 +567,16 @@ const counter = document.getElementById('counter');
 
 let current = 0;
 
-// CRIAR GALERIA
+// CRIAR GALERIA E BOTÕES DE DOWNLOAD
 
 photos.forEach((src, i) => {
 
-    const button = document.createElement('button');
+    const card = document.createElement('div');
+    card.className = 'photo-card';
 
-    button.className = 'photo';
-    button.type = 'button';
+    const preview = document.createElement('button');
+    preview.className = 'photo-preview';
+    preview.type = 'button';
 
     const img = document.createElement('img');
 
@@ -512,17 +585,35 @@ photos.forEach((src, i) => {
     img.loading = i < 8 ? 'eager' : 'lazy';
     img.decoding = 'async';
 
+    // Ocultar foto se não for encontrada
+
     img.onerror = () => {
-        button.remove();
+        card.remove();
     };
 
-    button.appendChild(img);
+    preview.appendChild(img);
 
-    button.addEventListener('click', () => {
+    preview.addEventListener('click', () => {
         openPhoto(i);
     });
 
-    grid.appendChild(button);
+    // BOTÃO PARA BAIXAR
+
+    const download = document.createElement('a');
+
+    download.href = src;
+
+    download.download =
+        `Paola-Eduardo-foto-${String(i + 1).padStart(2, '0')}.jpg`;
+
+    download.className = 'photo-download';
+
+    download.textContent = '↓ BAIXAR FOTO';
+
+    card.appendChild(preview);
+    card.appendChild(download);
+
+    grid.appendChild(card);
 
 });
 
@@ -535,6 +626,7 @@ function openPhoto(index) {
     showPhoto();
 
     lightbox.classList.add('open');
+
     document.body.style.overflow = 'hidden';
 
 }
